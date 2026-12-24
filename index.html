@@ -1319,6 +1319,116 @@
         ctx.restore();
       }
 
+      function drawSilhouetteShape(kind, s) {
+        ctx.beginPath();
+        if (kind === "anvil") {
+          // Classic blacksmith anvil
+          ctx.moveTo(-s * 0.52, -s * 0.22);
+          ctx.lineTo(s * 0.36, -s * 0.22);
+          ctx.lineTo(s * 0.62, -s * 0.08);
+          ctx.lineTo(s * 0.3, s * 0.02);
+          ctx.lineTo(s * 0.16, s * 0.05);
+          ctx.lineTo(s * 0.18, s * 0.28);
+          ctx.lineTo(s * 0.36, s * 0.4);
+          ctx.lineTo(-s * 0.34, s * 0.4);
+          ctx.lineTo(-s * 0.18, s * 0.28);
+          ctx.lineTo(-s * 0.16, s * 0.05);
+          ctx.lineTo(-s * 0.46, s * 0.02);
+          ctx.lineTo(-s * 0.52, -s * 0.08);
+          ctx.closePath();
+        } else if (kind === "hammer") {
+          // Blacksmith forging hammer (tilted slightly)
+          ctx.save();
+          ctx.rotate(-0.45);
+          // Handle
+          ctx.rect(-s * 0.08, -s * 0.08, s * 0.16, s * 0.62);
+          // Head
+          ctx.rect(-s * 0.42, -s * 0.42, s * 0.84, s * 0.34);
+          ctx.restore();
+        } else {
+          // Hearth tongs
+          ctx.save();
+          ctx.rotate(-0.2);
+          // Left jaw & handle
+          ctx.moveTo(-s * 0.18, -s * 0.48);
+          ctx.quadraticCurveTo(-s * 0.34, -s * 0.22, -s * 0.04, -s * 0.04);
+          ctx.lineTo(s * 0.14, s * 0.52);
+          ctx.lineTo(s * 0.04, s * 0.52);
+          ctx.lineTo(-s * 0.1, s * 0.02);
+          ctx.quadraticCurveTo(-s * 0.22, -s * 0.16, -s * 0.08, -s * 0.42);
+          ctx.closePath();
+          // Right jaw & handle
+          ctx.moveTo(s * 0.18, -s * 0.48);
+          ctx.quadraticCurveTo(s * 0.34, -s * 0.22, s * 0.04, -s * 0.04);
+          ctx.lineTo(-s * 0.14, s * 0.52);
+          ctx.lineTo(-s * 0.04, s * 0.52);
+          ctx.lineTo(s * 0.1, s * 0.02);
+          ctx.quadraticCurveTo(s * 0.22, -s * 0.16, s * 0.08, -s * 0.42);
+          ctx.closePath();
+          ctx.restore();
+        }
+      }
+
+      function drawForgeSilhouette(cx, cy, radius) {
+        const stage = STAGES[state.stageIndex];
+        const kinds = ["anvil", "tongs", "hammer", "anvil"];
+        const kind = kinds[state.stageIndex % kinds.length];
+
+        // Focus ranges 0 (out of focus) -> 1 (sharp) as heat approaches the sweet-spot center
+        const sweetCenter = (stage.sweetMin + stage.sweetMax) * 0.5;
+        const heatDist = Math.abs(state.heat - sweetCenter);
+        const comboBonus = Math.min(0.28, state.combo * 0.03);
+        const rawFocus = 1 - Math.min(1, heatDist / 0.42) + comboBonus;
+        const focus = state.mode === "MENU"
+          ? 0.35 + Math.sin(state.elapsed * 0.9) * 0.35
+          : Math.max(0, Math.min(1, rawFocus));
+
+        const blurPx = (1 - focus) * 6.5;
+        const spread = (1 - focus) * radius * 0.11;
+        const s = radius * 0.42;
+
+        ctx.save();
+        // Clip silhouette neatly inside the core opening
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * (0.24 + state.irisOpen * 0.24), 0, Math.PI * 2);
+        ctx.clip();
+
+        if (focus < 0.92) {
+          // Overlapping translucent ghost copies when out of focus
+          const copies = [
+            { dx: -spread, dy: -spread * 0.5, color: "rgba(198, 158, 255, 0.38)" },
+            { dx: spread, dy: spread * 0.45, color: "rgba(255, 134, 54, 0.34)" },
+            { dx: spread * 0.35, dy: -spread * 0.7, color: "rgba(230, 210, 255, 0.24)" }
+          ];
+          if (typeof ctx.filter === "string") {
+            ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+          }
+          for (const c of copies) {
+            ctx.save();
+            ctx.translate(cx + c.dx, cy + c.dy);
+            ctx.fillStyle = c.color;
+            drawSilhouetteShape(kind, s);
+            ctx.fill();
+            ctx.restore();
+          }
+          if (typeof ctx.filter === "string") {
+            ctx.filter = "none";
+          }
+        } else {
+          // Single sharp solid silhouette when in focus
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = "#160d24";
+          ctx.strokeStyle = "rgba(255, 161, 84, 0.85)";
+          ctx.lineWidth = 2;
+          drawSilhouetteShape(kind, s);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
       function drawIrisAperture() {
         const { cx, cy, radius } = state;
 
@@ -1435,6 +1545,9 @@
           ctx.restore();
           void prevHexR;
         }
+
+        // Center blacksmith silhouette (anvil, hammer, tongs) with focus-based ghosting & blur
+        drawForgeSilhouette(cx, cy, radius);
 
         // Center anvil strike ring
         const centerFlash = state.ventFlash[4];
