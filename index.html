@@ -372,6 +372,66 @@
       color: var(--muted);
     }
 
+    #iris-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 122px;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(196, 158, 255, 0.32);
+      background: rgba(20, 12, 32, 0.82);
+    }
+
+    #iris-bar.visible {
+      display: flex;
+    }
+
+    .iris-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(196, 158, 255, 0.45);
+      background: rgba(179, 139, 255, 0.14);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+
+    .iris-btn:hover {
+      background: rgba(255, 123, 41, 0.24);
+      border-color: var(--orange-bright);
+    }
+
+    .iris-btn:focus-visible {
+      outline: 2px solid var(--orange-bright);
+      outline-offset: 2px;
+    }
+
+    .iris-btn:active {
+      transform: scale(0.95) translateY(1px);
+      background: rgba(255, 123, 41, 0.34);
+    }
+
+    #iris-readout {
+      min-width: 106px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lavender);
+      letter-spacing: 0.06em;
+    }
+
     #ring-bar {
       position: absolute;
       left: 50%;
@@ -466,6 +526,11 @@
 
     <button id="btn-pause" class="hud-btn" type="button">PAUSE</button>
     <button id="btn-mute" class="hud-btn" type="button">AUDIO: ON</button>
+    <div id="iris-bar" aria-label="Iris aperture controls">
+      <button id="btn-iris-dec" class="iris-btn" type="button">− Close (S)</button>
+      <span id="iris-readout">IRIS: 50%</span>
+      <button id="btn-iris-inc" class="iris-btn" type="button">+ Open (W)</button>
+    </div>
     <div id="ring-bar" aria-label="Aperture ring selector"></div>
 
     <div id="overlay-menu" class="overlay">
@@ -608,6 +673,10 @@
 
       const btnMute = document.getElementById("btn-mute");
       const btnPause = document.getElementById("btn-pause");
+      const irisBar = document.getElementById("iris-bar");
+      const btnIrisDec = document.getElementById("btn-iris-dec");
+      const btnIrisInc = document.getElementById("btn-iris-inc");
+      const irisReadout = document.getElementById("iris-readout");
       const ringBar = document.getElementById("ring-bar");
       const btnStart = document.getElementById("btn-start");
       const btnLevels = document.getElementById("btn-levels");
@@ -956,15 +1025,46 @@
         });
         state.totalNotes = state.notes.length;
 
-        // Initialize 2–5 interactive aperture rings for this stage
+        // Initialize 2–5 interactive aperture rings with random target iris values within fixed limits
         const ringCount = Math.min(5, Math.max(2, index + 2));
+        const MIN_TARGET = 0.22;
+        const MAX_TARGET = 0.88;
         state.selectedRing = 0;
-        state.rings = Array.from({ length: ringCount }, (_, r) => ({
-          index: r,
-          captured: false,
-          focus: r === 0 ? 0.85 : 0.35 + (r % 2) * 0.25
-        }));
+        state.rings = Array.from({ length: ringCount }, (_, r) => {
+          const targetIris = MIN_TARGET + Math.random() * (MAX_TARGET - MIN_TARGET);
+          const startIris = 0.5;
+          const dist = Math.abs(startIris - targetIris);
+          return {
+            index: r,
+            captured: false,
+            iris: startIris,
+            targetIris,
+            focus: Math.max(0, Math.min(1, 1 - dist / 0.45))
+          };
+        });
+        state.irisOpen = state.rings[0].iris;
         renderRingButtons();
+        updateIrisReadout();
+      }
+
+      function adjustIris(delta) {
+        if (state.mode !== GameState.PLAYING || !state.rings.length) return;
+        const ring = state.rings[state.selectedRing];
+        if (!ring || ring.captured) return;
+
+        ring.iris = Math.max(0.15, Math.min(0.95, ring.iris + delta));
+        const dist = Math.abs(ring.iris - ring.targetIris);
+        ring.focus = Math.max(0, Math.min(1, 1 - dist / 0.42));
+        state.irisOpen = ring.iris;
+        state.targetIris = ring.iris;
+        updateIrisReadout();
+        renderRingButtons();
+      }
+
+      function updateIrisReadout() {
+        const ring = state.rings[state.selectedRing];
+        if (!ring) return;
+        irisReadout.textContent = `IRIS: ${Math.round(ring.iris * 100)}%`;
       }
 
       function getRingStatusLabel(ring) {
@@ -977,6 +1077,8 @@
         if (state.mode !== GameState.PLAYING || !state.rings.length) return;
         const n = state.rings.length;
         state.selectedRing = ((idx % n) + n) % n;
+        state.irisOpen = state.rings[state.selectedRing].iris;
+        updateIrisReadout();
         renderRingButtons();
       }
 
@@ -1042,6 +1144,7 @@
         btnPause.style.display = mode === GameState.PLAYING || mode === GameState.PAUSED ? "block" : "none";
         btnPause.textContent = mode === GameState.PAUSED ? "RESUME" : "PAUSE";
         ringBar.classList.toggle("visible", mode === GameState.PLAYING);
+        irisBar.classList.toggle("visible", mode === GameState.PLAYING);
       }
 
       function populateLevels() {
@@ -1223,10 +1326,12 @@
 
         if (state.mode !== "PLAYING") return;
 
-        if (code === "KeyW" || code === "ArrowUp") { e.preventDefault(); triggerInput(0); }
+        if (code === "KeyW") { e.preventDefault(); adjustIris(0.06); }
+        else if (code === "ArrowUp") { e.preventDefault(); triggerInput(0); }
         else if (code === "KeyD") { e.preventDefault(); selectRing(state.selectedRing + 1); }
         else if (code === "ArrowRight") { e.preventDefault(); triggerInput(1); }
-        else if (code === "KeyS" || code === "ArrowDown") { e.preventDefault(); triggerInput(2); }
+        else if (code === "KeyS") { e.preventDefault(); adjustIris(-0.06); }
+        else if (code === "ArrowDown") { e.preventDefault(); triggerInput(2); }
         else if (code === "KeyA") { e.preventDefault(); selectRing(state.selectedRing - 1); }
         else if (code === "ArrowLeft") { e.preventDefault(); triggerInput(3); }
         else if (code === "Space" || code === "Enter") {
@@ -1270,6 +1375,16 @@
           else triggerInput(3);
         }
       });
+
+      btnIrisDec.addEventListener("click", () => adjustIris(-0.06));
+      btnIrisInc.addEventListener("click", () => adjustIris(0.06));
+
+      canvas.addEventListener("wheel", (e) => {
+        if (state.mode !== GameState.PLAYING) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.05 : -0.05;
+        adjustIris(delta);
+      }, { passive: false });
 
       btnStart.addEventListener("click", startGame);
       btnLevels.addEventListener("click", () => setMode(GameState.LEVEL_SELECT));
