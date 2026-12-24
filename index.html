@@ -874,22 +874,48 @@
         state.totalNotes = state.notes.length;
       }
 
+      const GameState = Object.freeze({
+        MENU: "MENU",
+        LEVEL_SELECT: "LEVEL_SELECT",
+        INSTRUCTIONS: "INSTRUCTIONS",
+        SETTINGS: "SETTINGS",
+        PLAYING: "PLAYING",
+        PAUSED: "PAUSED",
+        STAGE_CLEAR: "STAGE_CLEAR",
+        GAME_OVER: "GAME_OVER"
+      });
+
+      const screens = {
+        [GameState.MENU]: overlayMenu,
+        [GameState.LEVEL_SELECT]: overlayLevels,
+        [GameState.INSTRUCTIONS]: overlayHowto,
+        [GameState.SETTINGS]: overlaySettings,
+        [GameState.STAGE_CLEAR]: overlayStage,
+        [GameState.GAME_OVER]: overlayGameover,
+        [GameState.PAUSED]: overlayPause
+      };
+
       const settings = {
         screenShake: true,
         relaxedTiming: false
       };
 
       function setMode(mode) {
+        if (!Object.values(GameState).includes(mode)) return;
         state.mode = mode;
-        overlayMenu.classList.toggle("hidden", mode !== "MENU");
-        overlayLevels.classList.toggle("hidden", mode !== "LEVELS");
-        overlayHowto.classList.toggle("hidden", mode !== "HOWTO");
-        overlaySettings.classList.toggle("hidden", mode !== "SETTINGS");
-        overlayStage.classList.toggle("hidden", mode !== "STAGE_CLEAR");
-        overlayGameover.classList.toggle("hidden", mode !== "GAME_OVER");
-        overlayPause.classList.toggle("hidden", mode !== "PAUSED");
-        btnPause.style.display = mode === "PLAYING" || mode === "PAUSED" ? "block" : "none";
-        btnPause.textContent = mode === "PAUSED" ? "RESUME" : "PAUSE";
+
+        // Show strictly one overlay screen at a time (none during PLAYING)
+        Object.entries(screens).forEach(([key, el]) => {
+          const isActive = key === mode;
+          el.classList.toggle("hidden", !isActive);
+          el.setAttribute("aria-hidden", String(!isActive));
+        });
+
+        // Reset frame timestamp so returning to gameplay never jumps timers
+        lastTime = performance.now();
+
+        btnPause.style.display = mode === GameState.PLAYING || mode === GameState.PAUSED ? "block" : "none";
+        btnPause.textContent = mode === GameState.PAUSED ? "RESUME" : "PAUSE";
       }
 
       function populateLevels() {
@@ -1099,12 +1125,19 @@
       });
 
       btnStart.addEventListener("click", startGame);
-      btnLevels.addEventListener("click", () => setMode("LEVELS"));
-      btnHowto.addEventListener("click", () => setMode("HOWTO"));
-      btnSettings.addEventListener("click", () => setMode("SETTINGS"));
-      btnLevelsBack.addEventListener("click", () => setMode("MENU"));
-      btnHowtoBack.addEventListener("click", () => setMode("MENU"));
-      btnSettingsBack.addEventListener("click", () => setMode("MENU"));
+      btnLevels.addEventListener("click", () => setMode(GameState.LEVEL_SELECT));
+      btnHowto.addEventListener("click", () => setMode(GameState.INSTRUCTIONS));
+      btnSettings.addEventListener("click", () => setMode(GameState.SETTINGS));
+      btnLevelsBack.addEventListener("click", () => setMode(GameState.MENU));
+      btnHowtoBack.addEventListener("click", () => setMode(GameState.MENU));
+      btnSettingsBack.addEventListener("click", () => setMode(GameState.MENU));
+
+      // Pause automatically if the tab loses visibility during active gameplay
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.mode === GameState.PLAYING) {
+          setMode(GameState.PAUSED);
+        }
+      });
       btnNext.addEventListener("click", nextStage);
       btnRetry.addEventListener("click", retryStage);
       btnPause.addEventListener("click", togglePause);
