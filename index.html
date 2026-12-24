@@ -249,6 +249,129 @@
       transition: transform 0.12s, filter 0.15s;
     }
 
+    .menu-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .secondary-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 11px 18px;
+      border: 1px solid rgba(196, 158, 255, 0.42);
+      border-radius: 8px;
+      background: rgba(179, 139, 255, 0.1);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(179, 139, 255, 0.22);
+      border-color: var(--orange-bright);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+
+    .level-card {
+      text-align: left;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(196, 158, 255, 0.34);
+      background: rgba(179, 139, 255, 0.08);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .level-card:hover {
+      background: rgba(179, 139, 255, 0.2);
+      border-color: var(--orange-bright);
+      transform: translateY(-1px);
+    }
+
+    .level-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--orange-bright);
+    }
+
+    .level-name {
+      font-family: var(--font-gothic);
+      font-size: 15px;
+      color: var(--lavender);
+      margin: 4px 0 3px;
+    }
+
+    .level-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(196, 158, 255, 0.26);
+      background: rgba(179, 139, 255, 0.08);
+      text-align: left;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .setting-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggle-btn {
+      min-width: 78px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 123, 41, 0.18);
+      color: var(--orange-bright);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .toggle-btn.off {
+      background: rgba(179, 139, 255, 0.08);
+      color: var(--muted);
+    }
+
     .primary-btn:hover {
       filter: brightness(1.09);
     }
@@ -269,19 +392,74 @@
       <div class="card">
         <div class="eyebrow">Blacksmith Rhythm Puzzle</div>
         <h1>EMBER APERTURE</h1>
-        <p>
-          Stoke the furnace in time with the bellows. Open the matching iron shutter vent as each ember pulse crosses the brass rim, and strike the anvil when the golden core aligns.
-        </p>
+        <p style="margin-bottom: 8px;">Stoke the violet hearth in time with the bellows.</p>
+        <div class="menu-buttons">
+          <button id="btn-start" class="primary-btn" type="button">Play</button>
+          <button id="btn-levels" class="secondary-btn" type="button">Levels</button>
+          <button id="btn-howto" class="secondary-btn" type="button">How to Play</button>
+          <button id="btn-settings" class="secondary-btn" type="button">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-levels" class="overlay hidden">
+      <div class="card">
+        <div class="eyebrow">Select Commission</div>
+        <h2>Levels</h2>
+        <div id="levels-grid" class="levels-grid"></div>
+        <button id="btn-levels-back" class="secondary-btn" type="button">Back to Menu</button>
+      </div>
+    </div>
+
+    <div id="overlay-howto" class="overlay hidden">
+      <div class="card">
+        <div class="eyebrow">Bellows Guide</div>
+        <h2>How to Play</h2>
+        <p>Open the matching shutter vent as each ember pulse crosses the lavender rim, and strike the anvil when the golden ring closes on the core.</p>
         <div class="controls-grid">
           <div class="ctrl-item"><span class="key">W</span><span class="key">↑</span> North Vent</div>
           <div class="ctrl-item"><span class="key">D</span><span class="key">→</span> East Vent</div>
           <div class="ctrl-item"><span class="key">S</span><span class="key">↓</span> South Vent</div>
           <div class="ctrl-item"><span class="key">A</span><span class="key">←</span> West Vent</div>
           <div class="ctrl-item" style="grid-column: span 2; text-align:center;">
-            <span class="key">SPACE</span> Anvil Strike (Golden Ring) &nbsp;·&nbsp; Click / Tap vents directly
+            <span class="key">SPACE</span> Anvil Strike &nbsp;·&nbsp; Click / Tap vents directly
           </div>
         </div>
-        <button id="btn-start" class="primary-btn" type="button">Enter the Forge</button>
+        <p style="font-size:12px; color:#c8b5e8; margin-bottom:18px;">
+          Keep your hearth integrity diamonds intact and stay in rhythm to forge all four commissions. Press <span class="key">P</span> to pause anytime.
+        </p>
+        <button id="btn-howto-back" class="secondary-btn" type="button">Back to Menu</button>
+      </div>
+    </div>
+
+    <div id="overlay-settings" class="overlay hidden">
+      <div class="card">
+        <div class="eyebrow">Forge Preferences</div>
+        <h2>Settings</h2>
+        <div style="margin: 16px 0 18px;">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Audio Synthesis</div>
+              <div class="setting-sub">Bellows pulse &amp; anvil chimes</div>
+            </div>
+            <button id="btn-set-audio" class="toggle-btn" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Screen Shake</div>
+              <div class="setting-sub">Camera impact on hits &amp; strikes</div>
+            </div>
+            <button id="btn-set-shake" class="toggle-btn" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Timing Window</div>
+              <div class="setting-sub">Standard or relaxed beat detection</div>
+            </div>
+            <button id="btn-set-timing" class="toggle-btn" type="button">NORMAL</button>
+          </div>
+        </div>
+        <button id="btn-settings-back" class="secondary-btn" type="button">Back to Menu</button>
       </div>
     </div>
 
@@ -351,11 +529,24 @@
       const btnMute = document.getElementById("btn-mute");
       const btnPause = document.getElementById("btn-pause");
       const btnStart = document.getElementById("btn-start");
+      const btnLevels = document.getElementById("btn-levels");
+      const btnHowto = document.getElementById("btn-howto");
+      const btnSettings = document.getElementById("btn-settings");
+      const btnLevelsBack = document.getElementById("btn-levels-back");
+      const btnHowtoBack = document.getElementById("btn-howto-back");
+      const btnSettingsBack = document.getElementById("btn-settings-back");
+      const btnSetAudio = document.getElementById("btn-set-audio");
+      const btnSetShake = document.getElementById("btn-set-shake");
+      const btnSetTiming = document.getElementById("btn-set-timing");
+      const levelsGrid = document.getElementById("levels-grid");
       const btnNext = document.getElementById("btn-next");
       const btnRetry = document.getElementById("btn-retry");
       const btnResume = document.getElementById("btn-resume");
 
       const overlayMenu = document.getElementById("overlay-menu");
+      const overlayLevels = document.getElementById("overlay-levels");
+      const overlayHowto = document.getElementById("overlay-howto");
+      const overlaySettings = document.getElementById("overlay-settings");
       const overlayStage = document.getElementById("overlay-stage");
       const overlayGameover = document.getElementById("overlay-gameover");
       const overlayPause = document.getElementById("overlay-pause");
@@ -683,14 +874,51 @@
         state.totalNotes = state.notes.length;
       }
 
+      const settings = {
+        screenShake: true,
+        relaxedTiming: false
+      };
+
       function setMode(mode) {
         state.mode = mode;
         overlayMenu.classList.toggle("hidden", mode !== "MENU");
+        overlayLevels.classList.toggle("hidden", mode !== "LEVELS");
+        overlayHowto.classList.toggle("hidden", mode !== "HOWTO");
+        overlaySettings.classList.toggle("hidden", mode !== "SETTINGS");
         overlayStage.classList.toggle("hidden", mode !== "STAGE_CLEAR");
         overlayGameover.classList.toggle("hidden", mode !== "GAME_OVER");
         overlayPause.classList.toggle("hidden", mode !== "PAUSED");
         btnPause.style.display = mode === "PLAYING" || mode === "PAUSED" ? "block" : "none";
         btnPause.textContent = mode === "PAUSED" ? "RESUME" : "PAUSE";
+      }
+
+      function populateLevels() {
+        levelsGrid.innerHTML = "";
+        STAGES.forEach((stage, i) => {
+          const noteCount = stage.pattern.filter((p) => p >= 0).length;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "level-card";
+          card.innerHTML = `
+            <div class="level-num">Stage ${i + 1}</div>
+            <div class="level-name">${stage.name}</div>
+            <div class="level-meta">${stage.bpm} BPM &nbsp;·&nbsp; ${noteCount} beats</div>
+          `;
+          card.addEventListener("click", () => {
+            AudioEngine.init();
+            state.score = 0;
+            state.stageIndex = i;
+            buildStage(i);
+            setMode("PLAYING");
+          });
+          levelsGrid.appendChild(card);
+        });
+      }
+
+      function syncAudioUI() {
+        btnMute.textContent = AudioEngine.muted ? "AUDIO: OFF" : "AUDIO: ON";
+        btnSetAudio.textContent = AudioEngine.muted ? "OFF" : "ON";
+        btnSetAudio.classList.toggle("off", AudioEngine.muted);
       }
 
       function startGame() {
@@ -754,8 +982,8 @@
         state.ventFlash[dir] = 1.0;
         state.bellowsPump = Math.min(1, state.bellowsPump + 0.55);
 
-        const perfectWindow = 0.24; // beats
-        const goodWindow = 0.46;    // beats
+        const perfectWindow = settings.relaxedTiming ? 0.30 : 0.24; // beats
+        const goodWindow = settings.relaxedTiming ? 0.56 : 0.46;    // beats
 
         let bestNote = null;
         let bestDelta = Infinity;
@@ -791,7 +1019,9 @@
         state.score += pts;
 
         state.heat = Math.min(1, state.heat + (isPerfect ? 0.095 : 0.055));
-        state.shake = Math.min(12, state.shake + (dir === 4 ? 7 : isPerfect ? 4.5 : 2.5));
+        state.shake = settings.screenShake
+          ? Math.min(12, state.shake + (dir === 4 ? 7 : isPerfect ? 4.5 : 2.5))
+          : 0;
         state.targetIris = Math.min(0.88, 0.52 + state.heat * 0.34);
 
         const color = isPerfect ? "#fff0a8" : "#ff9b42";
@@ -869,13 +1099,33 @@
       });
 
       btnStart.addEventListener("click", startGame);
+      btnLevels.addEventListener("click", () => setMode("LEVELS"));
+      btnHowto.addEventListener("click", () => setMode("HOWTO"));
+      btnSettings.addEventListener("click", () => setMode("SETTINGS"));
+      btnLevelsBack.addEventListener("click", () => setMode("MENU"));
+      btnHowtoBack.addEventListener("click", () => setMode("MENU"));
+      btnSettingsBack.addEventListener("click", () => setMode("MENU"));
       btnNext.addEventListener("click", nextStage);
       btnRetry.addEventListener("click", retryStage);
       btnPause.addEventListener("click", togglePause);
       btnResume.addEventListener("click", togglePause);
       btnMute.addEventListener("click", () => {
-        const muted = AudioEngine.toggleMute();
-        btnMute.textContent = muted ? "AUDIO: OFF" : "AUDIO: ON";
+        AudioEngine.toggleMute();
+        syncAudioUI();
+      });
+      btnSetAudio.addEventListener("click", () => {
+        AudioEngine.toggleMute();
+        syncAudioUI();
+      });
+      btnSetShake.addEventListener("click", () => {
+        settings.screenShake = !settings.screenShake;
+        btnSetShake.textContent = settings.screenShake ? "ON" : "OFF";
+        btnSetShake.classList.toggle("off", !settings.screenShake);
+      });
+      btnSetTiming.addEventListener("click", () => {
+        settings.relaxedTiming = !settings.relaxedTiming;
+        btnSetTiming.textContent = settings.relaxedTiming ? "RELAXED" : "NORMAL";
+        btnSetTiming.classList.toggle("off", false);
       });
 
       window.addEventListener("resize", () => {
@@ -1342,6 +1592,8 @@
       // Boot
       resize();
       seedAmbientEmbers();
+      populateLevels();
+      syncAudioUI();
       setMode("MENU");
       requestAnimationFrame(loop);
     })();
