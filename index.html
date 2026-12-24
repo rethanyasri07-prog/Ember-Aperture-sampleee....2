@@ -4,15 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ember Aperture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0e0a08;
-      --panel: rgba(24, 16, 12, 0.88);
-      --border: rgba(201, 138, 59, 0.45);
-      --gold: #ffcf5c;
-      --amber: #ff7a24;
-      --cream: #fff3cf;
-      --muted: #b39274;
+      --bg: #0f0a17;
+      --bg-mid: #1a1129;
+      --panel: rgba(24, 15, 38, 0.9);
+      --border: rgba(196, 158, 255, 0.42);
+      --lavender: #cfb0ff;
+      --lavender-soft: #b38bff;
+      --orange: #ff7b29;
+      --orange-bright: #ffa154;
+      --cream: #f4ecff;
+      --muted: #b5a3d4;
+      --font-gothic: "Cinzel Decorative", "Old English Text MT", "Palatino Linotype", Georgia, serif;
+      --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     * {
@@ -29,7 +37,7 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--cream);
-      font-family: "Georgia", "Times New Roman", serif;
+      font-family: var(--font-sans);
       touch-action: manipulation;
     }
 
@@ -40,7 +48,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 48%, #26160e 0%, #120c09 55%, #090605 100%);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(190, 148, 255, 0.045) 0px,
+          rgba(190, 148, 255, 0.045) 1px,
+          transparent 1px,
+          transparent 28px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(190, 148, 255, 0.045) 0px,
+          rgba(190, 148, 255, 0.045) 1px,
+          transparent 1px,
+          transparent 28px
+        ),
+        radial-gradient(circle at 50% 48%, #2e1c47 0%, #160e24 55%, #0b0712 100%);
     }
 
     canvas {
@@ -54,11 +77,12 @@
       position: absolute;
       top: 16px;
       z-index: 20;
-      background: rgba(22, 14, 10, 0.72);
+      background: rgba(24, 15, 38, 0.8);
       border: 1px solid var(--border);
       color: var(--cream);
-      font-family: inherit;
-      font-size: 13px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
       letter-spacing: 0.08em;
       padding: 8px 12px;
       border-radius: 6px;
@@ -67,8 +91,8 @@
     }
 
     .hud-btn:hover {
-      background: rgba(52, 32, 20, 0.9);
-      border-color: var(--gold);
+      background: rgba(48, 30, 74, 0.92);
+      border-color: var(--orange-bright);
     }
 
     .hud-btn:active {
@@ -86,8 +110,8 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at center, rgba(16, 10, 7, 0.55) 0%, rgba(8, 5, 4, 0.85) 100%);
-      backdrop-filter: blur(2px);
+      background: radial-gradient(circle at center, rgba(22, 13, 36, 0.56) 0%, rgba(10, 6, 16, 0.86) 100%);
+      backdrop-filter: blur(2.5px);
       transition: opacity 0.25s ease;
     }
 
@@ -101,41 +125,50 @@
       background: var(--panel);
       border: 1px solid var(--border);
       box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.75),
-        inset 0 0 36px rgba(255, 110, 26, 0.08);
+        0 20px 60px rgba(0, 0, 0, 0.78),
+        inset 0 0 40px rgba(179, 139, 255, 0.12),
+        0 0 28px rgba(255, 123, 41, 0.1);
       border-radius: 12px;
       padding: 28px 26px;
       text-align: center;
     }
 
     .eyebrow {
+      font-family: var(--font-sans);
       font-size: 11px;
-      letter-spacing: 0.24em;
+      font-weight: 600;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--orange-bright);
       margin-bottom: 10px;
     }
 
     h1 {
-      font-size: clamp(30px, 5vw, 42px);
-      letter-spacing: 0.06em;
-      color: var(--gold);
-      text-shadow: 0 0 24px rgba(255, 122, 36, 0.55);
-      margin-bottom: 10px;
-      font-weight: 700;
+      font-family: var(--font-gothic);
+      font-size: clamp(28px, 4.6vw, 38px);
+      letter-spacing: 0.05em;
+      color: var(--lavender);
+      text-shadow: 0 0 22px rgba(179, 139, 255, 0.55), 0 0 8px rgba(255, 123, 41, 0.28);
+      margin-bottom: 12px;
+      font-weight: 900;
+      line-height: 1.15;
     }
 
     h2 {
-      font-size: 26px;
-      color: var(--gold);
-      margin-bottom: 8px;
+      font-family: var(--font-gothic);
+      font-size: 25px;
+      color: var(--lavender);
+      text-shadow: 0 0 18px rgba(179, 139, 255, 0.45);
+      margin-bottom: 10px;
       letter-spacing: 0.04em;
+      font-weight: 700;
     }
 
     p {
-      color: #e6ccb0;
+      font-family: var(--font-sans);
+      color: #e2d4f8;
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
       margin-bottom: 16px;
     }
 
@@ -148,23 +181,24 @@
     }
 
     .ctrl-item {
-      background: rgba(255, 150, 60, 0.06);
-      border: 1px solid rgba(201, 138, 59, 0.22);
+      background: rgba(179, 139, 255, 0.08);
+      border: 1px solid rgba(196, 158, 255, 0.26);
       border-radius: 6px;
       padding: 8px 10px;
       font-size: 12px;
-      color: #e8cfb5;
+      color: #e5d8fb;
     }
 
     .key {
       display: inline-block;
-      background: rgba(255, 207, 92, 0.14);
-      border: 1px solid rgba(255, 207, 92, 0.4);
-      color: var(--gold);
+      background: rgba(255, 123, 41, 0.16);
+      border: 1px solid rgba(255, 161, 84, 0.55);
+      color: var(--orange-bright);
       border-radius: 4px;
       padding: 1px 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
+      font-weight: 600;
       margin-right: 4px;
     }
 
@@ -176,14 +210,15 @@
     }
 
     .stat-box {
-      background: rgba(255, 122, 36, 0.08);
-      border: 1px solid rgba(201, 138, 59, 0.25);
+      background: rgba(179, 139, 255, 0.09);
+      border: 1px solid rgba(196, 158, 255, 0.28);
       border-radius: 6px;
       padding: 10px 6px;
     }
 
     .stat-label {
       font-size: 10px;
+      font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
@@ -191,7 +226,8 @@
 
     .stat-val {
       font-size: 20px;
-      color: var(--cream);
+      font-weight: 700;
+      color: var(--orange-bright);
       margin-top: 2px;
     }
 
@@ -199,22 +235,22 @@
       display: inline-block;
       width: 100%;
       padding: 13px 20px;
-      border: 1px solid #ffbe5c;
+      border: 1px solid #ffb06b;
       border-radius: 8px;
-      background: linear-gradient(180deg, #e27820 0%, #a94310 100%);
-      color: #fff8e6;
-      font-family: inherit;
-      font-size: 15px;
+      background: linear-gradient(180deg, #ff8a36 0%, #c84f14 100%);
+      color: #fff8f2;
+      font-family: var(--font-sans);
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 6px 24px rgba(255, 106, 26, 0.35);
+      box-shadow: 0 6px 24px rgba(255, 123, 41, 0.36);
       transition: transform 0.12s, filter 0.15s;
     }
 
     .primary-btn:hover {
-      filter: brightness(1.1);
+      filter: brightness(1.09);
     }
 
     .primary-btn:active {
@@ -326,10 +362,10 @@
 
       // Directions: 0 = N, 1 = E, 2 = S, 3 = W, 4 = CENTER (Anvil Strike)
       const DIRS = [
-        { name: "N", keyLabel: "W", angle: -Math.PI / 2, color: "#ff7e29", glow: "rgba(255,126,41,0.7)" },
-        { name: "E", keyLabel: "D", angle: 0, color: "#ffaa33", glow: "rgba(255,170,51,0.7)" },
-        { name: "S", keyLabel: "S", angle: Math.PI / 2, color: "#ff5c1f", glow: "rgba(255,92,31,0.7)" },
-        { name: "W", keyLabel: "A", angle: Math.PI, color: "#ffd059", glow: "rgba(255,208,89,0.7)" }
+        { name: "N", keyLabel: "W", angle: -Math.PI / 2, color: "#ff8636", glow: "rgba(255,134,54,0.72)" },
+        { name: "E", keyLabel: "D", angle: 0, color: "#c299ff", glow: "rgba(194,153,255,0.72)" },
+        { name: "S", keyLabel: "S", angle: Math.PI / 2, color: "#ff6b1f", glow: "rgba(255,107,31,0.72)" },
+        { name: "W", keyLabel: "A", angle: Math.PI, color: "#ffb15e", glow: "rgba(255,177,94,0.72)" }
       ];
 
       // Forge stages: each has a BPM, target beats, and rhythmic puzzle patterns
@@ -962,7 +998,7 @@
         ctx.translate(bx, by);
 
         // Pipe connecting bellows to furnace
-        ctx.strokeStyle = "#3c2c22";
+        ctx.strokeStyle = "#3b2a52";
         ctx.lineWidth = 14 * scale;
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -970,8 +1006,8 @@
         ctx.stroke();
 
         // Accordion folds
-        ctx.fillStyle = "#4d2f1d";
-        ctx.strokeStyle = "#20130c";
+        ctx.fillStyle = "#312046";
+        ctx.strokeStyle = "#190f26";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(-dir * bw * 0.45, -bh * 0.25);
@@ -982,11 +1018,11 @@
         ctx.fill();
         ctx.stroke();
 
-        // Wooden plates & brass rivets
-        ctx.fillStyle = "#2d1b12";
+        // Wooden plates & lavender trim
+        ctx.fillStyle = "#241636";
         ctx.fillRect(dir * bw * 0.36 - 4, -bh * 0.68 + squeeze, 8, (bh * 1.36) - squeeze * 2);
 
-        ctx.strokeStyle = "rgba(255, 190, 92, 0.35)";
+        ctx.strokeStyle = "rgba(207, 176, 255, 0.42)";
         ctx.lineWidth = 1.5;
         for (let i = 1; i <= 3; i++) {
           const t = i / 4;
@@ -1003,12 +1039,13 @@
       function drawIrisAperture() {
         const { cx, cy, radius } = state;
 
-        // Warm forge glow radiating outward
+        // Lavender & orange forge glow radiating outward
         const glowRadius = radius * (1.8 + state.heat * 0.8 + state.beatPulse * 0.16);
         const bgGlow = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, glowRadius);
-        bgGlow.addColorStop(0, `rgba(255, 224, 145, ${0.32 + state.heat * 0.38})`);
-        bgGlow.addColorStop(0.38, `rgba(255, 112, 24, ${0.22 + state.heat * 0.22})`);
-        bgGlow.addColorStop(1, "rgba(18, 10, 6, 0)");
+        bgGlow.addColorStop(0, `rgba(214, 184, 255, ${0.32 + state.heat * 0.36})`);
+        bgGlow.addColorStop(0.38, `rgba(148, 92, 235, ${0.24 + state.heat * 0.22})`);
+        bgGlow.addColorStop(0.7, `rgba(255, 123, 41, ${0.12 + state.heat * 0.12})`);
+        bgGlow.addColorStop(1, "rgba(15, 10, 23, 0)");
         ctx.fillStyle = bgGlow;
         ctx.beginPath();
         ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
@@ -1016,16 +1053,16 @@
 
         // Molten furnace core
         const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, radius * 0.95);
-        coreGrad.addColorStop(0, "#fff8db");
-        coreGrad.addColorStop(0.35, `rgba(255, 198, 74, ${0.55 + state.heat * 0.45})`);
-        coreGrad.addColorStop(0.72, `rgba(210, 68, 16, ${0.55 + state.heat * 0.35})`);
-        coreGrad.addColorStop(1, "#241109");
+        coreGrad.addColorStop(0, "#fff2e6");
+        coreGrad.addColorStop(0.32, `rgba(255, 152, 66, ${0.58 + state.heat * 0.42})`);
+        coreGrad.addColorStop(0.68, `rgba(138, 72, 214, ${0.58 + state.heat * 0.35})`);
+        coreGrad.addColorStop(1, "#180f26");
         ctx.fillStyle = coreGrad;
         ctx.beginPath();
         ctx.arc(cx, cy, radius * 0.96, 0, Math.PI * 2);
         ctx.fill();
 
-        // Mechanical iron iris blades
+        // Mechanical violet-iron iris blades
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius * 0.96, 0, Math.PI * 2);
@@ -1038,8 +1075,8 @@
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(a);
-          ctx.fillStyle = i % 2 === 0 ? "#241c18" : "#2f2520";
-          ctx.strokeStyle = "#4d3c32";
+          ctx.fillStyle = i % 2 === 0 ? "#1f152e" : "#291c3d";
+          ctx.strokeStyle = "#594178";
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(innerR, -12);
@@ -1056,20 +1093,20 @@
         // Center anvil strike ring
         const centerFlash = state.ventFlash[4];
         const centerR = radius * (0.28 + centerFlash * 0.06 + state.beatPulse * 0.02);
-        ctx.strokeStyle = centerFlash > 0.1 ? "#fff4c2" : `rgba(255, 207, 92, ${0.42 + state.heat * 0.3})`;
+        ctx.strokeStyle = centerFlash > 0.1 ? "#fff2e6" : `rgba(255, 161, 84, ${0.5 + state.heat * 0.3})`;
         ctx.lineWidth = 2.5 + centerFlash * 3;
         ctx.beginPath();
         ctx.arc(cx, cy, centerR, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Outer wrought-iron bezel & brass ticks
-        ctx.strokeStyle = "#3c2e25";
+        // Outer wrought-iron bezel & lavender rim
+        ctx.strokeStyle = "#322248";
         ctx.lineWidth = 16;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = `rgba(218, 152, 62, ${0.65 + state.beatPulse * 0.3})`;
+        ctx.strokeStyle = `rgba(207, 176, 255, ${0.65 + state.beatPulse * 0.3})`;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1162,17 +1199,17 @@
 
         // Top-left stage & score
         ctx.save();
-        ctx.fillStyle = "rgba(255, 207, 92, 0.85)";
-        ctx.font = "11px Georgia, serif";
+        ctx.fillStyle = "rgba(255, 161, 84, 0.92)";
+        ctx.font = "600 11px Inter, system-ui, sans-serif";
         ctx.textAlign = "left";
         ctx.fillText(`STAGE ${state.stageIndex + 1} · ${stage.name.toUpperCase()}`, pad, 28);
 
-        ctx.fillStyle = "#fff3cf";
-        ctx.font = "bold 26px Georgia, serif";
+        ctx.fillStyle = "#f4ecff";
+        ctx.font = "700 26px \"Cinzel Decorative\", Georgia, serif";
         ctx.fillText(state.score.toLocaleString(), pad, 56);
 
-        ctx.fillStyle = "#e0a96d";
-        ctx.font = "13px Georgia, serif";
+        ctx.fillStyle = "#cfb0ff";
+        ctx.font = "600 12px Inter, system-ui, sans-serif";
         ctx.fillText(`COMBO  ${state.combo}x`, pad, 78);
 
         // Hearth Integrity (5 ember diamonds)
@@ -1182,7 +1219,7 @@
           ctx.save();
           ctx.translate(ix, iy);
           ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = i < state.integrity ? "#ff922e" : "rgba(255, 255, 255, 0.14)";
+          ctx.fillStyle = i < state.integrity ? "#ff8636" : "rgba(207, 176, 255, 0.16)";
           ctx.fillRect(-5, -5, 10, 10);
           ctx.restore();
         }
@@ -1193,26 +1230,26 @@
         const bx = (state.width - barW) * 0.5;
         const by = state.height - 38;
 
-        ctx.fillStyle = "rgba(22, 14, 10, 0.85)";
+        ctx.fillStyle = "rgba(24, 15, 38, 0.88)";
         ctx.fillRect(bx, by, barW, barH);
-        ctx.strokeStyle = "rgba(201, 138, 59, 0.5)";
+        ctx.strokeStyle = "rgba(196, 158, 255, 0.5)";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(bx, by, barW, barH);
 
         // Sweet spot highlight
-        ctx.fillStyle = "rgba(255, 207, 92, 0.22)";
+        ctx.fillStyle = "rgba(207, 176, 255, 0.22)";
         ctx.fillRect(bx + barW * stage.sweetMin, by + 1, barW * (stage.sweetMax - stage.sweetMin), barH - 2);
 
         // Current heat fill
         const heatGrad = ctx.createLinearGradient(bx, 0, bx + barW, 0);
-        heatGrad.addColorStop(0, "#b83a14");
-        heatGrad.addColorStop(0.55, "#ff7e24");
-        heatGrad.addColorStop(1, "#ffea8a");
+        heatGrad.addColorStop(0, "#7c42d9");
+        heatGrad.addColorStop(0.55, "#c084fc");
+        heatGrad.addColorStop(1, "#ff8636");
         ctx.fillStyle = heatGrad;
         ctx.fillRect(bx + 1, by + 1, Math.max(0, (barW - 2) * state.heat), barH - 2);
 
-        ctx.fillStyle = "rgba(235, 206, 174, 0.8)";
-        ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillStyle = "rgba(232, 214, 255, 0.85)";
+        ctx.font = "600 10px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`FURNACE HEAT  ${Math.round(state.heat * 100)}%   ·   ${stage.bpm} BPM`, state.width * 0.5, by - 7);
         ctx.restore();
@@ -1222,13 +1259,31 @@
         ctx.save();
         ctx.clearRect(0, 0, state.width, state.height);
 
-        // Background stone archway vignette
-        const archGrad = ctx.createRadialGradient(state.cx, state.cy, state.radius * 0.5, state.cx, state.cy, Math.max(state.width, state.height) * 0.72);
-        archGrad.addColorStop(0, "#2c1a10");
-        archGrad.addColorStop(0.6, "#140d09");
-        archGrad.addColorStop(1, "#080504");
+        // Background purple forge vignette
+        const archGrad = ctx.createRadialGradient(state.cx, state.cy, state.radius * 0.45, state.cx, state.cy, Math.max(state.width, state.height) * 0.72);
+        archGrad.addColorStop(0, "#2f1c4b");
+        archGrad.addColorStop(0.58, "#160e24");
+        archGrad.addColorStop(1, "#0a0612");
         ctx.fillStyle = archGrad;
         ctx.fillRect(0, 0, state.width, state.height);
+
+        // Subtle diagonal lattice background
+        ctx.save();
+        ctx.strokeStyle = "rgba(196, 158, 255, 0.065)";
+        ctx.lineWidth = 1;
+        const step = 42;
+        for (let x = -state.height; x < state.width + state.height; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + state.height, state.height);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x, state.height);
+          ctx.lineTo(x + state.height, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
 
         // Camera shake
         if (state.shake > 0.1) {
